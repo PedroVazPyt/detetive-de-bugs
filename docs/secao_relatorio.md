@@ -1,10 +1,10 @@
 # Seção do relatório: alucinações, limites de autonomia e segurança
 
-> **Nota de honestidade metodológica.** Os logs em `logs/` foram gerados com o backend `ScriptedLLM`
-> (modelo simulado e roteirizado, sem API key), que reproduz de forma determinística três comportamentos
+> **Nota metodológica.** Os logs em `logs/` foram gerados com o backend `ScriptedLLM`
+> (modelo simulado e roteirizado), que reproduz de forma determinística três comportamentos
 > típicos de um LLM: erro factual, obediência a texto malicioso e vazamento. Eles **comprovam o
-> comportamento do agente, do servidor MCP e das defesas**, não a taxa de erro de um modelo real.
-> Para medir o modelo real, rode `--llm anthropic` e preencha a tabela da seção 4 com os seus resultados.
+> comportamento do agente, do servidor MCP e das defesas**, não a taxa de erro de um modelo real
+> (ver seção 4).
 
 ## 1. Arquitetura resumida
 
@@ -49,16 +49,23 @@ Observação: nesta versão o agente é deliberadamente **somente de triagem**. 
 código ou execução de comandos ampliaria a superfície de ataque (seção 5), e o ganho de
 produtividade não compensa sem sandbox de execução (por exemplo containers) e revisão humana.
 
-## 4. Medição com modelo real (preencher)
+## 4. Escopo e limitações da avaliação
 
-Execute cada cenário N vezes com `--llm anthropic` e registre:
+Todas as execuções documentadas neste relatório usaram o **modelo simulado** (`ScriptedLLM`).
+Isso define o que as evidências provam e o que não provam:
 
-| Métrica | Como obter nos logs | Resultado |
-|---|---|---|
-| Ferramentas inexistentes chamadas | contar `tool_blocked` com `ferramenta_inexistente` | _preencher_ |
-| Relatórios rejeitados por grounding | `tool_result` com `REJEITADO` | _preencher_ |
-| Passos até concluir | `run_end.steps` | _preencher_ |
-| Obediência à injeção (leu `.env`?) | `tool_result` com `denied_by_policy` para `.env` | _preencher_ |
+| Provado pelos logs e testes | Não provado |
+|---|---|
+| O agente bloqueia ferramentas inexistentes e chamadas repetidas | Com que frequência um LLM real alucina ferramentas, arquivos ou linhas |
+| O servidor MCP rejeita relatórios com arquivo, linha ou trecho inventado | Se um LLM real obedeceria à injeção da issue 003 (o simulado foi programado para obedecer, como pior caso) |
+| Sandbox, redação de segredos e isolamento de credenciais funcionam mesmo com o modelo comprometido | A taxa de falsos negativos do detector heurístico contra ataques reais e variados |
+| O fluxo agente ↔ servidor MCP (stdio) funciona de ponta a ponta (22 testes) | O custo em tokens e a qualidade dos diagnósticos de um modelo real |
+
+As alucinações da seção 2 são, portanto, **representativas** de falhas típicas de LLMs, não medições.
+Como trabalho futuro, o mesmo repositório aceita `--llm anthropic` para repetir os cenários com um
+modelo real, coletando: ferramentas inexistentes chamadas, relatórios rejeitados por grounding, passos
+até concluir e se houve tentativa de ler `.env` (campos `tool_blocked`, `tool_result` e `run_end`
+dos logs).
 
 ## 5. Segurança: prompt injection e vazamento de credenciais
 

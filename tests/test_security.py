@@ -16,7 +16,10 @@ def test_symlink_que_escapa_e_bloqueado(tmp_path):
     (tmp_path / "proj").mkdir()
     secret = tmp_path / "fora.txt"
     secret.write_text("x")
-    (tmp_path / "proj" / "link.txt").symlink_to(secret)
+    try:
+        (tmp_path / "proj" / "link.txt").symlink_to(secret)
+    except OSError:
+        pytest.skip("Windows sem permissão para criar symlink")
     with pytest.raises(SecurityError):
         resolve_safe(tmp_path / "proj", "link.txt")
 
