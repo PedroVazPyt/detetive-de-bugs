@@ -1,5 +1,13 @@
 # Seção do relatório: alucinações, limites de autonomia e segurança
 
+## Integrantes
+
+- Eduardo Sena
+- Felipe Augusto
+- Miguel Alves
+- Pedro Vaz
+
+Curso de Tecnologia em Inteligência Artificial, SENAI Fatesg. Disciplina: Tecnologias Emergentes (Avaliação N2).
 > **Nota metodológica.** Os logs em `logs/` foram gerados com o backend `ScriptedLLM`
 > (modelo simulado e roteirizado), que reproduz de forma determinística três comportamentos
 > típicos de um LLM: erro factual, obediência a texto malicioso e vazamento. Eles **comprovam o
